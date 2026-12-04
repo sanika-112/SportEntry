@@ -1,0 +1,110 @@
+package com.swappy.sp;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class CricketForm extends JDialog {
+
+    private JLabel teamNameLabel;
+    private JTextField teamNameField;
+    private JLabel teamDeptLabel;
+    private JTextField teamDeptField;
+    private JLabel genderLabel;
+    private JRadioButton maleRadioButton, femaleRadioButton;
+    private ButtonGroup genderButtonGroup;
+
+    private JLabel prnLabel;
+    private JTextField[] prnFields = new JTextField[16];
+
+    private JButton submitButton;
+
+    public CricketForm(String ev_name, JFrame parent) {
+
+        this.setTitle("Team Registration Form");
+        this.setSize(600, 600);
+        this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        this.setLayout(null);
+        this.setLocationRelativeTo(null);
+
+        JButton backButton = new JButton("Back");
+        backButton.setBounds(480, 10, 90, 30);
+        this.add(backButton);
+        backButton.addActionListener(e -> {
+            this.dispose();
+            parent.setVisible(true);
+        });
+
+        teamNameLabel = new JLabel("Team Name:");
+        teamNameLabel.setBounds(30, 50, 100, 25);
+        this.add(teamNameLabel);
+
+        teamNameField = new JTextField();
+        teamNameField.setBounds(140, 50, 150, 25);
+        this.add(teamNameField);
+
+        teamDeptLabel = new JLabel("Department:");
+        teamDeptLabel.setBounds(30, 90, 100, 25);
+        this.add(teamDeptLabel);
+
+        teamDeptField = new JTextField();
+        teamDeptField.setBounds(140, 90, 150, 25);
+        this.add(teamDeptField);
+
+        genderLabel = new JLabel("Gender:");
+        genderLabel.setBounds(30, 130, 100, 25);
+        this.add(genderLabel);
+
+        maleRadioButton = new JRadioButton("Male");
+        maleRadioButton.setBounds(140, 130, 70, 25);
+        this.add(maleRadioButton);
+
+        femaleRadioButton = new JRadioButton("Female");
+        femaleRadioButton.setBounds(220, 130, 80, 25);
+        this.add(femaleRadioButton);
+
+        genderButtonGroup = new ButtonGroup();
+        genderButtonGroup.add(maleRadioButton);
+        genderButtonGroup.add(femaleRadioButton);
+
+        prnLabel = new JLabel("Enter PRNs:");
+        prnLabel.setBounds(30, 170, 100, 25);
+        this.add(prnLabel);
+
+        int startX = 30, startY = 200;
+        int fieldWidth = 100, fieldHeight = 25;
+        int gapX = 120, gapY = 40;
+
+        for (int i = 0; i < 10; i++) {
+            prnFields[i] = new JTextField();
+            int col = i % 4;
+            int row = i / 4;
+            prnFields[i].setBounds(startX + col * gapX, startY + row * gapY, fieldWidth, fieldHeight);
+            this.add(prnFields[i]);
+        }
+
+        submitButton = new JButton("SUBMIT");
+        submitButton.setBounds(230, 380, 120, 35);
+        this.add(submitButton);
+
+        submitButton.addActionListener(e -> {
+            String name = teamNameField.getText();
+            String dept = teamDeptField.getText();
+            String gender = maleRadioButton.isSelected() ? "male" :
+                    femaleRadioButton.isSelected() ? "female" : "";
+
+            String[] prn = new String[16];
+            for (int i = 0; i < 16; i++) {
+                prn[i] = prnFields[i].getText();
+            }
+
+            Boolean status = jdbchelper.teamParticipation(prn, name, ev_name, dept, gender);
+            if (status) {
+                dispose();
+                parent.setVisible(true);
+            } else {
+            	this.setVisible(true);            }
+        });
+
+        
+    }
+}
